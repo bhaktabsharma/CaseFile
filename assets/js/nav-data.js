@@ -6044,7 +6044,14 @@ window.SITE_DATA = {
    "slug": "pentesting-web",
    "type": "category",
    "color": "#FFB347",
-   "children": [ {"title": "Post-Recon Bug Bounty Hunting Playbook", "slug": "post-recon-bug-bounty-hunting-playbook", "type": "page", "tag": "TAG-BB00", "contentPath": "content/pentesting-web/POST-RECON-BUG-BOUNTY-HUNTING-PLAYBOOK.md", "hasContent": true, "children": []}, {"title": "Bug Bounty Master Guide", "slug": "bug-bounty-master-guide", "type": "page", "tag": "TAG-BB01", "contentPath": "content/pentesting-web/bug-bounty-master-guide.md", "hasContent": true, "children": []},
+   "children": [ {"title": "Post-Recon Bug Bounty Hunting Playbook", "slug": "post-recon-bug-bounty-hunting-playbook", "type": "page", "tag": "TAG-BB00", "contentPath": "content/pentesting-web/POST-RECON-BUG-BOUNTY-HUNTING-PLAYBOOK.md", "hasContent": true, "children": [
+     {"title": "1. E-Commerce Hunting Walkthrough", "slug": "hunting-ecommerce", "type": "page", "tag": "TAG-BB00-1", "contentPath": "content/pentesting-web/hunting-playbooks/01-ecommerce-hunting.md", "hasContent": true, "children": []},
+     {"title": "2. Banking & Financial Hunting Walkthrough", "slug": "hunting-banking", "type": "page", "tag": "TAG-BB00-2", "contentPath": "content/pentesting-web/hunting-playbooks/02-banking-hunting.md", "hasContent": true, "children": []},
+     {"title": "3. Shopping Marketplace Hunting Walkthrough", "slug": "hunting-marketplace", "type": "page", "tag": "TAG-BB00-3", "contentPath": "content/pentesting-web/hunting-playbooks/03-marketplace-hunting.md", "hasContent": true, "children": []},
+     {"title": "4. Studying / LMS Hunting Walkthrough", "slug": "hunting-lms", "type": "page", "tag": "TAG-BB00-4", "contentPath": "content/pentesting-web/hunting-playbooks/04-lms-studying-hunting.md", "hasContent": true, "children": []},
+     {"title": "5. SaaS (Multi-Tenant) Hunting Walkthrough", "slug": "hunting-saas", "type": "page", "tag": "TAG-BB00-5", "contentPath": "content/pentesting-web/hunting-playbooks/05-saas-hunting.md", "hasContent": true, "children": []},
+     {"title": "6. Social Media Hunting Walkthrough", "slug": "hunting-social-media", "type": "page", "tag": "TAG-BB00-6", "contentPath": "content/pentesting-web/hunting-playbooks/06-social-media-hunting.md", "hasContent": true, "children": []}
+   ]}, {"title": "Bug Bounty Master Guide", "slug": "bug-bounty-master-guide", "type": "page", "tag": "TAG-BB01", "contentPath": "content/pentesting-web/bug-bounty-master-guide.md", "hasContent": true, "children": []},
     {
      "title": "Authentication Bypass & Session Management",
      "slug": "authentication-bypass-session-management",

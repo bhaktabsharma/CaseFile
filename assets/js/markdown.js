@@ -16,6 +16,13 @@ function renderInline(text) {
     codeStash.push(c);
     return `\u0000CODE${codeStash.length - 1}\u0000`;
   });
+  // images ![alt](url)
+  const imgStash = [];
+  t = t.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (m, alt, url) => {
+    const safe = url.replace(/"/g, '&quot;');
+    imgStash.push(`<img src="${safe}" alt="${alt}" loading="lazy">`);
+    return `\u0000IMG${imgStash.length - 1}\u0000`;
+  });
   // links [text](url)
   t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, txt, url) => {
     const safe = url.replace(/"/g, '&quot;');
@@ -25,7 +32,8 @@ function renderInline(text) {
   t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   // italic (single asterisk or underscore, avoid already-consumed **)
   t = t.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
-  // restore code
+  // restore images and code
+  t = t.replace(/\u0000IMG(\d+)\u0000/g, (m, i) => imgStash[parseInt(i)]);
   t = t.replace(/\u0000CODE(\d+)\u0000/g, (m, i) => `<code>${codeStash[parseInt(i)]}</code>`);
   return t;
 }
