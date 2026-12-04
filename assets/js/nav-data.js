@@ -6044,7 +6044,7 @@ window.SITE_DATA = {
    "slug": "pentesting-web",
    "type": "category",
    "color": "#FFB347",
-   "children": [ {"title": "Bug Bounty Master Guide", "slug": "bug-bounty-master-guide", "type": "page", "tag": "TAG-BB01", "contentPath": "content/pentesting-web/bug-bounty-master-guide.md", "hasContent": true, "children": []},
+   "children": [ {"title": "Post-Recon Bug Bounty Hunting Playbook", "slug": "post-recon-bug-bounty-hunting-playbook", "type": "page", "tag": "TAG-BB00", "contentPath": "content/pentesting-web/POST-RECON-BUG-BOUNTY-HUNTING-PLAYBOOK.md", "hasContent": true, "children": []}, {"title": "Bug Bounty Master Guide", "slug": "bug-bounty-master-guide", "type": "page", "tag": "TAG-BB01", "contentPath": "content/pentesting-web/bug-bounty-master-guide.md", "hasContent": true, "children": []},
     {
      "title": "Authentication Bypass & Session Management",
      "slug": "authentication-bypass-session-management",
