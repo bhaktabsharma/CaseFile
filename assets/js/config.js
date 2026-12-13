@@ -12,6 +12,6 @@
    Leave githubRepoUrl empty ("") to hide these links until you set it.
 */
 window.SITE_CONFIG = {
-  githubRepoUrl: "",
+  githubRepoUrl: "https://github.com/bhaktabsharma/CaseFile",
   branch: "main"
 };
