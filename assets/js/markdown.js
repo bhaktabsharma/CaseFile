@@ -44,6 +44,7 @@ function renderMarkdown(src) {
   let html = '';
   let i = 0;
   let inList = null; // 'ul' | 'ol'
+  let olNext = 1;
   let inTable = false;
   let tableHeaderDone = false;
 
@@ -54,14 +55,17 @@ function renderMarkdown(src) {
   while (i < lines.length) {
     const line = lines[i];
 
-    // fenced code block
-    if (/^```/.test(line)) {
+    // fenced code block (supports indented fences inside lists)
+    const fenceMatch = /^(\s*)```(.*)$/.exec(line);
+    if (fenceMatch) {
       closeList();
-      const lang = line.replace(/^```/, '').trim();
+      const indent = fenceMatch[1];
+      const lang = fenceMatch[2].trim();
       let code = [];
       i++;
-      while (i < lines.length && !/^```/.test(lines[i])) {
-        code.push(lines[i]);
+      while (i < lines.length && !/^\s*```/.test(lines[i])) {
+        const raw = lines[i];
+        code.push(indent && raw.startsWith(indent) ? raw.slice(indent.length) : raw);
         i++;
       }
       i++; // skip closing fence
@@ -140,9 +144,16 @@ function renderMarkdown(src) {
     }
 
     // ordered list
-    if ((m = /^\s*\d+\.\s+(.*)$/.exec(line))) {
-      if (inList !== 'ol') { closeList(); html += '<ol>'; inList = 'ol'; }
-      html += `<li>${renderInline(m[1])}</li>`;
+    if ((m = /^\s*(\d+)\.\s+(.*)$/.exec(line))) {
+      const num = parseInt(m[1], 10);
+      if (inList !== 'ol') {
+        closeList();
+        html += num > 1 ? `<ol start="${num}">` : '<ol>';
+        inList = 'ol';
+        olNext = num;
+      }
+      olNext++;
+      html += `<li>${renderInline(m[2])}</li>`;
       i++;
       continue;
     }
@@ -159,7 +170,7 @@ function renderMarkdown(src) {
     let para = [line];
     i++;
     while (i < lines.length && !/^\s*$/.test(lines[i]) &&
-           !/^```/.test(lines[i]) && !/^#{1,4}\s/.test(lines[i]) &&
+           !/^\s*```/.test(lines[i]) && !/^#{1,4}\s/.test(lines[i]) &&
            !/^\|(.+)\|$/.test(lines[i].trim()) &&
            !/^(-{3,}|\*{3,})\s*$/.test(lines[i]) &&
            !/^>\s?/.test(lines[i]) &&

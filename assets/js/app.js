@@ -12,6 +12,12 @@
   const searchResults = document.getElementById('searchResults');
 
   const contentCache = {}; // contentPath -> markdown text (populated lazily / via prefetch)
+  let showStubs = false; // hide unfinished stubs by default for public visitors
+
+  function hasAnyContent(node) {
+    if (node.type === 'page' && node.hasContent) return true;
+    return (node.children || []).some(hasAnyContent);
+  }
 
   // ---------- Flatten index for search & lookup ----------
   const pageIndex = [];
@@ -53,7 +59,9 @@
   function renderSidebar() {
     sidebarNav.innerHTML = '';
     DATA.categories.forEach(cat => {
-      const total = cat.children.reduce((s, c) => s + countPages(c), 0);
+      const visibleChildren = showStubs ? cat.children : cat.children.filter(hasAnyContent);
+      if (!visibleChildren.length) return;
+      const total = visibleChildren.reduce((s, c) => s + (showStubs ? countPages(c) : countWithContent(c)), 0);
       const catEl = document.createElement('div');
       catEl.className = 'nav-cat';
       catEl.dataset.slug = cat.slug;
@@ -67,13 +75,17 @@
         <div class="nav-pages"></div>
       `;
       const pagesWrap = catEl.querySelector('.nav-pages');
-      cat.children.forEach(child => pagesWrap.appendChild(renderNavPage(child)));
+      visibleChildren.forEach(child => {
+        const el = renderNavPage(child);
+        if (el) pagesWrap.appendChild(el);
+      });
       catEl.querySelector('.nav-cat-head').addEventListener('click', () => catEl.classList.toggle('open'));
       sidebarNav.appendChild(catEl);
     });
   }
 
   function renderNavPage(node) {
+    if (!showStubs && !hasAnyContent(node)) return null;
     const wrap = document.createElement('div');
     wrap.className = 'nav-page-item';
     const link = document.createElement('div');
@@ -83,10 +95,16 @@
     link.addEventListener('click', (e) => { e.stopPropagation(); location.hash = '#/p/' + node.slug; });
     wrap.appendChild(link);
     if (node.children && node.children.length) {
-      const childWrap = document.createElement('div');
-      childWrap.className = 'nav-children';
-      node.children.forEach(c => childWrap.appendChild(renderNavPage(c)));
-      wrap.appendChild(childWrap);
+      const kids = showStubs ? node.children : node.children.filter(hasAnyContent);
+      if (kids.length) {
+        const childWrap = document.createElement('div');
+        childWrap.className = 'nav-children';
+        kids.forEach(c => {
+          const el = renderNavPage(c);
+          if (el) childWrap.appendChild(el);
+        });
+        wrap.appendChild(childWrap);
+      }
     }
     return wrap;
   }
@@ -108,11 +126,13 @@
   function viewHome() {
     const totalPages = pageIndex.length;
     const totalComplete = pageIndex.filter(p => p.node.hasContent).length;
-    const catCards = DATA.categories.map(cat => {
-      const total = cat.children.reduce((s, c) => s + countPages(c), 0);
-      return `<div class="cat-card" style="--card-color:${cat.color}" data-cat="${cat.slug}">
-        <h3>${cat.title}</h3><div class="count">${total} entries</div></div>`;
-    }).join('');
+    const catCards = DATA.categories
+      .filter(cat => showStubs || cat.children.some(hasAnyContent))
+      .map(cat => {
+        const total = cat.children.reduce((s, c) => s + (showStubs ? countPages(c) : countWithContent(c)), 0);
+        return `<div class="cat-card" style="--card-color:${cat.color}" data-cat="${cat.slug}">
+          <h3>${cat.title}</h3><div class="count">${total} entries</div></div>`;
+      }).join('');
 
     contentEl.innerHTML = `
       <div class="hero">
@@ -166,6 +186,7 @@
   }
 
   function renderCatRow(node, depth) {
+    if (!showStubs && !hasAnyContent(node)) return '';
     const indent = depth * 18;
     const sub = (node.children || []).map(c => renderCatRow(c, depth + 1)).join('');
     return `<div style="margin-left:${indent}px; padding:9px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; cursor:pointer;" data-goto="${node.slug}">
@@ -254,6 +275,7 @@
     q = q.trim().toLowerCase();
     if (!q) { searchResults.classList.remove('show'); return; }
     const results = pageIndex.filter(p => {
+      if (!showStubs && !p.node.hasContent) return false;
       if (p.title.toLowerCase().includes(q)) return true;
       const cached = contentCache[p.slug];
       return cached && cached.toLowerCase().includes(q);
@@ -290,6 +312,18 @@
   const menuToggle = document.getElementById('menuToggle');
   if (menuToggle) {
     menuToggle.addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  }
+
+  // ---------- Stubs toggle ----------
+  const stubsToggle = document.getElementById('stubsToggle');
+  if (stubsToggle) {
+    stubsToggle.addEventListener('click', () => {
+      showStubs = !showStubs;
+      stubsToggle.textContent = showStubs ? 'Stubs: Shown' : 'Stubs: Hidden';
+      stubsToggle.style.color = showStubs ? 'var(--amber)' : 'var(--muted)';
+      renderSidebar();
+      router();
+    });
   }
 
   // ---------- Init ----------

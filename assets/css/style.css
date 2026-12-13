@@ -71,6 +71,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .app {
   display: grid;
   grid-template-columns: var(--sidebar-w) 1fr;
+  align-items: start;
   min-height: 100vh;
 }
 
